@@ -155,12 +155,12 @@ footer svg{height:30px;width:auto}
       </div>
 
       <div>
-        <form id="bookingForm" action="https://formsubmit.co/incellrepaircentre@gmail.com" method="POST">
-          <input type="hidden" name="_subject" value="New repair booking – Incell Amersham">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="hidden" name="_next" value="https://incell-amersham.vercel.app/?booked=1#book">
-          <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <form id="bookingForm" action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value="a3ee5a8e-ca4d-4a2a-aa15-4f6234c83395">
+          <input type="hidden" name="subject" value="New repair booking – Incell Amersham">
+          <input type="hidden" name="from_name" value="Incell website booking">
+          <input type="hidden" name="redirect" value="https://incell-amersham.vercel.app/?booked=1#book">
+          <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
           <fieldset>
             <legend class="legend">What needs repairing? <span class="req">*</span></legend>
@@ -275,8 +275,28 @@ footer svg{height:30px;width:auto}
     ok.focus();
   }
 
-  form.addEventListener('submit', function () {
+  form.addEventListener('submit', function (e) {
+    if (!window.fetch || !window.FormData) { btn.disabled = true; btn.textContent = 'Sending…'; return; }
+    e.preventDefault();
+    err.style.display = 'none';
     btn.disabled = true; btn.textContent = 'Sending…';
+    var data = new FormData(form);
+    data.delete('redirect');
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: data
+    }).then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.success) throw new Error(j.message || 'Failed');
+        form.style.display = 'none';
+        ok.style.display = 'block';
+        ok.focus();
+      })
+      .catch(function () {
+        err.style.display = 'block';
+        btn.disabled = false; btn.textContent = 'Book my repair';
+      });
   });
 })();
 </script>
